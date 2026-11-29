@@ -16,4 +16,6 @@ Le fichier `.env.local` contient aussi le numéro, l’adresse et les horaires a
 
 ## Héberger le site
 
+La [boutique sur GitHub Pages](https://dins81399-oss.github.io/patisserie-yassmine/boutique/) propose les commandes et les messages via WhatsApp. Pour reconstruire cette version, lancez `pnpm build:pages`, puis publiez le contenu du dossier `out` indiqué dans le dossier public `boutique/` du dépôt.
+
 Importez ce dépôt dans un hébergeur compatible avec Next.js et ses routes serveur, par exemple Vercel. Ajoutez les variables de production `GMAIL_USER`, `GMAIL_APP_PASSWORD` et, si besoin, `MAIL_TO` dans les réglages du projet. Enregistrez le mot de passe d’application comme secret.

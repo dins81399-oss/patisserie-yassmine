@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Icon } from "./icons";
 import { orderItems } from "../lib/menu";
 
@@ -42,11 +43,21 @@ function Submit({ status, children, icon }) {
   );
 }
 
-export function Forms({ selected }) {
+export function FormsFromProductLink({ whatsappUrl }) {
+  const croissant = useSearchParams().get("croissant");
+  const selected = orderItems.find(({ id }) => id === croissant)?.id;
+  return <Forms key={selected || "new-order"} selected={selected} whatsappUrl={whatsappUrl} />;
+}
+
+export function Forms({ selected, whatsappUrl }) {
   const [quantities, setQuantities] = useState(selected ? { [selected]: 1 } : {});
   const order = useFormRequest("commande");
   const contact = useFormRequest("contact");
   const total = orderItems.reduce((sum, item) => sum + (quantities[item.id] || 0) * item.price, 0);
+
+  function openWhatsApp(lines) {
+    window.location.assign(whatsappUrl + "?text=" + encodeURIComponent(lines.filter(Boolean).join("\n")));
+  }
 
   function changeQuantity(id, delta) {
     setQuantities((current) => ({
@@ -63,7 +74,21 @@ export function Forms({ selected }) {
       order.showError("Choisissez au moins un croissant ou un coffret.");
       return;
     }
-    const sent = await order.send({ ...Object.fromEntries(new FormData(form)), items });
+    const fields = Object.fromEntries(new FormData(form));
+    if (whatsappUrl) {
+      const selection = orderItems.filter(({ id }) => items[id]);
+      openWhatsApp([
+        "Bonjour Pâtisserie Yassmine, je souhaite passer une commande.",
+        ...selection.map(({ id, name }) => items[id] + " × " + name),
+        "Total estimé : " + total + " DH",
+        "Nom : " + fields.name,
+        "Téléphone : " + fields.phone,
+        fields.email && "E-mail : " + fields.email,
+        fields.message && "Retrait : " + fields.message,
+      ]);
+      return;
+    }
+    const sent = await order.send({ ...fields, items });
     if (sent) {
       setQuantities({});
       form.reset();
@@ -73,7 +98,17 @@ export function Forms({ selected }) {
   async function submitContact(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (await contact.send(Object.fromEntries(new FormData(form)))) form.reset();
+    const fields = Object.fromEntries(new FormData(form));
+    if (whatsappUrl) {
+      openWhatsApp([
+        "Bonjour Pâtisserie Yassmine,",
+        fields.message,
+        "Nom : " + fields.name,
+        fields.email && "E-mail : " + fields.email,
+      ]);
+      return;
+    }
+    if (await contact.send(fields)) form.reset();
   }
 
   return (
@@ -81,7 +116,7 @@ export function Forms({ selected }) {
       <section id="commande" className="form-panel">
         <p className="eyebrow"><Icon name="bag" size={19} /> Retrait à la pâtisserie</p>
         <h2>Votre <em>commande</em></h2>
-        <p className="form-intro">Nous vous contacterons pour confirmer la disponibilité et le retrait.</p>
+        <p className="form-intro">{whatsappUrl ? "Vérifiez votre commande et envoyez-la dans WhatsApp pour confirmer le retrait." : "Nous vous contacterons pour confirmer la disponibilité et le retrait."}</p>
         <form onSubmit={submitOrder}>
           <fieldset className="order-list">
             <legend>Choisissez vos croissants</legend>
@@ -106,7 +141,7 @@ export function Forms({ selected }) {
           </div>
           <label>Votre e-mail <small>(facultatif)</small><input name="email" type="email" autoComplete="email" maxLength={180} /></label>
           <label>Précisions sur le retrait <small>(facultatif)</small><textarea name="message" rows={3} maxLength={1200} /></label>
-          <Submit status={order.status} icon="bag">Envoyer ma commande</Submit>
+          <Submit status={order.status} icon={whatsappUrl ? "whatsapp" : "bag"}>{whatsappUrl ? "Continuer sur WhatsApp" : "Envoyer ma commande"}</Submit>
         </form>
       </section>
 
@@ -116,9 +151,9 @@ export function Forms({ selected }) {
         <p className="form-intro">Pour une question sur la carte ou une demande particulière, laissez-nous un message.</p>
         <form onSubmit={submitContact}>
           <label>Votre nom<input name="name" autoComplete="name" required maxLength={90} /></label>
-          <label>Votre e-mail<input name="email" type="email" autoComplete="email" required maxLength={180} /></label>
+          <label>Votre e-mail {whatsappUrl && <small>(facultatif)</small>}<input name="email" type="email" autoComplete="email" required={!whatsappUrl} maxLength={180} /></label>
           <label>Votre message<textarea name="message" rows={6} required maxLength={1200} /></label>
-          <Submit status={contact.status} icon="mail">Envoyer le message</Submit>
+          <Submit status={contact.status} icon={whatsappUrl ? "whatsapp" : "mail"}>{whatsappUrl ? "Continuer sur WhatsApp" : "Envoyer le message"}</Submit>
         </form>
       </section>
     </div>

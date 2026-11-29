@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Icon } from "../components/icons";
 import { BoxSection, MenuSection, OrderInvite, StorySection, VisitSection } from "../components/storefront";
 import { shop } from "../lib/shop";
+import { assetPath } from "../lib/assets";
 
 export default function Home() {
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
-        <Image className="hero-image" src="/images/hero.jpg" alt="" fill preload sizes="100vw" />
+        <Image className="hero-image" src={assetPath("/images/hero.jpg")} alt="" fill preload sizes="100vw" />
         <div className="hero-overlay" />
         <div className="shell hero-inner">
           <div className="hero-copy">

@@ -11,6 +11,7 @@ export const shop = {
   phone,
   phoneDisplay: /^\d{10}$/.test(phone) ? phone.match(/.{2}/g).join(" ") : phone,
   phoneHref: "+" + whatsappNumber,
+  whatsappUrl: "https://wa.me/" + whatsappNumber,
   address: process.env.SHOP_ADDRESS || "24, rue des Jasmins",
   neighborhood: process.env.SHOP_NEIGHBORHOOD || "Quartier Gauthier",
   city: process.env.SHOP_CITY || "Casablanca",
@@ -19,5 +20,5 @@ export const shop = {
 };
 
 export function whatsapp(message = "Bonjour Pâtisserie Yassmine !") {
-  return "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message);
+  return shop.whatsappUrl + "?text=" + encodeURIComponent(message);
 }

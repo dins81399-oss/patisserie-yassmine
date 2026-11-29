@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Icon } from "./icons";
 import { shop, whatsapp } from "../lib/shop";
 import { box, products } from "../lib/menu";
+import { assetPath } from "../lib/assets";
 
 export function WhatsAppLink({ className = "button button-primary", children = "Écrire sur WhatsApp", message }) {
   return <a className={className} href={whatsapp(message)} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={22} />{children}</a>;
@@ -43,7 +44,7 @@ export function MenuSection() {
           {products.map((product) => (
             <article className="product-card" key={product.id}>
               <div className="product-image">
-                <Image src={"/images/" + product.id + ".jpg"} alt={product.name} fill sizes="(max-width: 580px) 92vw, (max-width: 880px) 45vw, 360px" style={{objectPosition: product.photoPosition}} unoptimized />
+                <Image src={assetPath("/images/" + product.id + ".jpg")} alt={product.name} fill sizes="(max-width: 580px) 92vw, (max-width: 880px) 45vw, 360px" style={{objectPosition: product.photoPosition}} unoptimized />
                 <span className="product-type">{product.type}</span>
               </div>
               <div className="product-copy">
@@ -64,7 +65,7 @@ export function StorySection({ full = false }) {
     <section className="story-section section-space" id="maison">
       <div className="shell story-grid">
         <div className="story-photo">
-          <Image src="/images/hero.jpg" alt="Croissants au beurre dorés sur une nappe en lin" fill sizes="(max-width: 780px) 92vw, 565px" />
+          <Image src={assetPath("/images/hero.jpg")} alt="Croissants au beurre dorés sur une nappe en lin" fill sizes="(max-width: 780px) 92vw, 565px" />
         </div>
         <div className="story-copy">
           <p className="eyebrow"><Icon name="sparkle" size={15} /> Notre maison</p>
@@ -89,8 +90,8 @@ export function BoxSection() {
           <div className="box-action"><strong>{box.price} DH</strong><Link href="/contact?croissant=coffret#commande" className="button button-primary">Commander le coffret</Link></div>
         </div>
         <div className="box-photos">
-          <div><Image src="/images/crookie.jpg" alt="Crookies aux pépites de chocolat" fill sizes="270px" unoptimized /></div>
-          <div><Image src="/images/pistache.jpg" alt="Croissants fourrés à la pistache" fill sizes="270px" unoptimized /></div>
+          <div><Image src={assetPath("/images/crookie.jpg")} alt="Crookies aux pépites de chocolat" fill sizes="270px" unoptimized /></div>
+          <div><Image src={assetPath("/images/pistache.jpg")} alt="Croissants fourrés à la pistache" fill sizes="270px" unoptimized /></div>
         </div>
       </div>
     </section>
